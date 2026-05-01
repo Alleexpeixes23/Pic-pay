@@ -1,0 +1,542 @@
+Segue o código HTML completo do aplicativo BankX, com todas as funcionalidades implementadas e aparência semelhante ao original.
+
+```html
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>BankX App — Sua carteira digital</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            margin: 0;
+            font-family: system-ui, 'Segoe UI', 'Roboto', 'Helvetica Neue', sans-serif;
+            background: #0b1120;
+            color: #f1f5f9;
+            padding-bottom: 30px;
+        }
+
+        .container {
+            max-width: 550px;
+            margin: 0 auto;
+            padding: 20px 18px;
+        }
+
+        /* Login específico */
+        #login {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            background: linear-gradient(145deg, #0f172a 0%, #0a0f1c 100%);
+        }
+
+        #login h2 {
+            font-size: 2rem;
+            margin-bottom: 1.5rem;
+            text-align: center;
+            font-weight: 600;
+            background: linear-gradient(135deg, #c084fc, #38bdf8);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .card {
+            background: rgba(30, 41, 59, 0.75);
+            backdrop-filter: blur(2px);
+            background: #1e293b;
+            border-radius: 28px;
+            padding: 1.3rem 1.3rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(71, 85, 105, 0.5);
+            transition: transform 0.1s ease;
+        }
+
+        .card h3 {
+            margin-top: 0;
+            margin-bottom: 0.9rem;
+            font-size: 1.35rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #e2e8f0;
+        }
+
+        .card p {
+            font-size: 1.6rem;
+            font-weight: 700;
+            margin: 0.4rem 0;
+            letter-spacing: -0.3px;
+        }
+
+        .small-label {
+            font-size: 0.75rem;
+            color: #94a3b8;
+            margin-bottom: 0.25rem;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 14px 16px;
+            border-radius: 24px;
+            border: none;
+            background: #0f172a;
+            color: white;
+            font-size: 15px;
+            margin-top: 10px;
+            outline: none;
+            transition: all 0.2s;
+            font-family: inherit;
+            border: 1px solid #334155;
+        }
+
+        input:focus, select:focus {
+            border-color: #22c55e;
+            background: #111827;
+            box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.2);
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 40px;
+            background: linear-gradient(95deg, #22c55e, #16a34a);
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            margin-top: 18px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 10px rgba(34, 197, 94, 0.2);
+        }
+
+        button:active {
+            transform: scale(0.97);
+            background: #15803d;
+        }
+
+        .historico-list {
+            list-style: none;
+            padding: 0;
+            margin: 12px 0 0 0;
+            max-height: 210px;
+            overflow-y: auto;
+        }
+
+        .historico-list li {
+            background: #0f172a;
+            margin: 8px 0;
+            padding: 10px 12px;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            border-left: 4px solid #22c55e;
+            word-break: break-word;
+            color: #cbd5e1;
+        }
+
+        .saldo-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .saldo-item {
+            background: #0f172a;
+            padding: 12px 16px;
+            border-radius: 24px;
+            flex: 1;
+            text-align: center;
+        }
+
+        hr {
+            border-color: #334155;
+            margin: 10px 0;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .badge {
+            font-size: 0.8rem;
+            background: #0f172a;
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 40px;
+            margin-bottom: 6px;
+        }
+
+        footer {
+            text-align: center;
+            font-size: 11px;
+            color: #475569;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<!-- TELA DE LOGIN -->
+<div id="login" class="container">
+    <h2>⚡ BankX</h2>
+    <div class="card" style="background:#1e293b; backdrop-filter: none;">
+        <input id="user" placeholder="Usuário ou e-mail" autocomplete="off">
+        <input id="pass" type="password" placeholder="Senha" autocomplete="off">
+        <button onclick="login()">Acessar conta →</button>
+        <div style="font-size: 12px; text-align: center; margin-top: 18px; color:#94a3b8;">
+            Demo: qualquer usuário/senha
+        </div>
+    </div>
+</div>
+
+<!-- PAINEL PRINCIPAL -->
+<div id="app" class="container hidden">
+    <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px;">
+        <h2 style="margin:0; background: linear-gradient(120deg,#a5f3c3,#22c55e); -webkit-background-clip:text; background-clip:text; color:transparent;">BankX</h2>
+        <span style="background:#0f172a; padding:6px 12px; border-radius: 40px; font-size: 12px;">💳 digital</span>
+    </div>
+
+    <!-- CARD SALDO PRINCIPAL -->
+    <div class="card">
+        <h3>💰 Saldo disponível</h3>
+        <div class="saldo-row">
+            <div class="saldo-item">
+                <div class="badge">🇧🇷 REAL</div>
+                <p>R$ <span id="brl">1000.00</span></p>
+            </div>
+            <div class="saldo-item">
+                <div class="badge">🇺🇸 DÓLAR</div>
+                <p>$ <span id="usd">200.00</span></p>
+            </div>
+        </div>
+        <div style="font-size: 12px; margin-top: 12px; color:#94a3b8; text-align:center;">
+            Taxa câmbio: 1 USD = 5.00 BRL
+        </div>
+    </div>
+
+    <!-- ENVIAR PIX (transferência interna simulada) -->
+    <div class="card">
+        <h3>📤 Enviar Pix (Transferência)</h3>
+        <input id="destino" placeholder="Chave Pix (CPF/e-mail/telefone)">
+        <input id="valor" type="number" placeholder="Valor a enviar" step="any">
+        <select id="moeda">
+            <option value="brl">Real (BRL)</option>
+            <option value="usd">Dólar (USD)</option>
+        </select>
+        <button onclick="enviar()">Confirmar envio →</button>
+        <div style="font-size: 11px; color:#a0aec0; margin-top: 8px;">* Simulação educativa, sem validação real de chave</div>
+    </div>
+
+    <!-- RECEBER SIMULADO -->
+    <div class="card">
+        <h3>📥 Simular Recebimento</h3>
+        <p style="font-size: 0.85rem; margin-bottom: 6px;">Clique abaixo e receba um valor aleatório (R$)</p>
+        <button onclick="receber()" style="background:#3b82f6; background: linear-gradient(95deg,#3b82f6,#2563eb);">🎲 Receber Pix aleatório</button>
+    </div>
+
+    <!-- CONVERSOR DE MOEDA -->
+    <div class="card">
+        <h3>🔄 Conversão de moeda</h3>
+        <input id="convValor" type="number" placeholder="Digite o valor" step="any">
+        <select id="de">
+            <option value="brl">Real (BRL) → Dólar (USD)</option>
+            <option value="usd">Dólar (USD) → Real (BRL)</option>
+        </select>
+        <button onclick="converter()">Converter agora</button>
+        <div style="font-size: 13px; margin-top: 10px; background:#0f172a; border-radius: 30px; padding: 8px 12px;" id="previewConversao">
+            💡 Informe o valor e escolha a direção
+        </div>
+    </div>
+
+    <!-- HISTÓRICO DE TRANSAÇÕES -->
+    <div class="card">
+        <h3>📜 Histórico recente</h3>
+        <ul id="historico" class="historico-list">
+            <li style="opacity:0.8;">✨ Bem-vindo ao BankX</li>
+            <li>✅ Saldo inicial: R$1000,00 | $200,00</li>
+        </ul>
+        <button onclick="limparHistorico()" style="background:#334155; margin-top: 8px; background: #2d3a4e;">Limpar histórico</button>
+    </div>
+    <footer>BankX • segurança e agilidade • simulação digital</footer>
+</div>
+
+<script>
+    // ---------- DADOS DA CONTA ----------
+    let saldoBRL = 1000.00;
+    let saldoUSD = 200.00;
+    const TAXA_CAMBIO = 5.00;   // 1 USD = 5 BRL
+
+    // Elementos DOM
+    const brlSpan = document.getElementById("brl");
+    const usdSpan = document.getElementById("usd");
+    const historicoUl = document.getElementById("historico");
+
+    // ---------- FUNÇÕES AUXILIARES ----------
+    function atualizarInterface() {
+        if (brlSpan) brlSpan.innerText = saldoBRL.toFixed(2);
+        if (usdSpan) usdSpan.innerText = saldoUSD.toFixed(2);
+    }
+
+    // Adiciona registro no histórico com timestamp
+    function addHistorico(mensagem, tipo = "normal") {
+        if (!historicoUl) return;
+        const li = document.createElement("li");
+        const agora = new Date();
+        const horaFormatada = `${agora.getHours().toString().padStart(2,'0')}:${agora.getMinutes().toString().padStart(2,'0')}:${agora.getSeconds().toString().padStart(2,'0')}`;
+        let prefixo = "";
+        if (tipo === "saida") prefixo = "🔻 ";
+        else if (tipo === "entrada") prefixo = "🟢 ";
+        else if (tipo === "conversao") prefixo = "🔄 ";
+        else prefixo = "📌 ";
+        li.innerText = `${prefixo}[${horaFormatada}] ${mensagem}`;
+        historicoUl.appendChild(li);
+        // rolagem automática para ver o último item
+        li.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        // Limitar histórico a 35 entradas para não poluir visualmente
+        while (historicoUl.children.length > 42) {
+            historicoUl.removeChild(historicoUl.firstChild);
+        }
+    }
+
+    // Validação genérica de valor numérico positivo
+    function valorValido(valor, moedaNome) {
+        if (isNaN(valor) || valor === "" || valor === null) {
+            addHistorico(`❌ Erro: informe um número válido para ${moedaNome}.`);
+            return false;
+        }
+        if (valor <= 0) {
+            addHistorico(`⚠️ O valor deve ser maior que zero (${moedaNome}).`);
+            return false;
+        }
+        return true;
+    }
+
+    // salvar estado (não há backend mas mantém coerência)
+    function login() {
+        const usuario = document.getElementById("user").value.trim();
+        const senha = document.getElementById("pass").value;
+        // Simples validação para demonstrar acesso (qualquer credencial)
+        if (usuario === "" && senha === "") {
+            // Aceita vazio mas damos aviso
+            addHistorico("⚠️ Login realizado sem credenciais (modo demonstração)");
+        } else if (usuario.length === 0) {
+            addHistorico("ℹ️ Acesso como visitante — use o app livremente");
+        } else {
+            addHistorico(`✅ Bem-vindo(a), ${usuario}! Saldo atualizado.`);
+        }
+        // Mostra aplicação e esconde login
+        document.getElementById("login").classList.add("hidden");
+        document.getElementById("app").classList.remove("hidden");
+        // Atualiza exibição
+        atualizarInterface();
+        // Adiciona evento extra no preview de conversão (já iniciado)
+        exibirPreviewConversao();
+    }
+
+    // ENVIAR (Pix / transferência)
+    function enviar() {
+        let valorInput = document.getElementById("valor").value;
+        let moeda = document.getElementById("moeda").value;
+        let destino = document.getElementById("destino").value.trim();
+
+        if (destino === "") {
+            addHistorico("❌ A transferência exige uma chave Pix de destino.", "saida");
+            return;
+        }
+
+        let valor = parseFloat(valorInput);
+        if (isNaN(valor) || valor <= 0) {
+            addHistorico(`❌ Valor inválido para envio. Use números positivos.`, "saida");
+            return;
+        }
+
+        if (moeda === "brl") {
+            if (saldoBRL >= valor) {
+                saldoBRL -= valor;
+                atualizarInterface();
+                addHistorico(`Enviado R$ ${valor.toFixed(2)} via Pix para ${destino.substring(0,12)}${destino.length>12?'...':''}`, "saida");
+                // opcional limpar campo destino após envio? mantemos para facilitar sequencia
+                document.getElementById("valor").value = "";
+            } else {
+                addHistorico(`💔 Saldo em Real insuficiente. Seu saldo é R$ ${saldoBRL.toFixed(2)}`, "saida");
+            }
+        } 
+        else if (moeda === "usd") {
+            if (saldoUSD >= valor) {
+                saldoUSD -= valor;
+                atualizarInterface();
+                addHistorico(`Enviado $ ${valor.toFixed(2)} (USD) via Pix internacional para ${destino.substring(0,12)}...`, "saida");
+                document.getElementById("valor").value = "";
+            } else {
+                addHistorico(`💔 Saldo em Dólar insuficiente. Seu saldo atual: $ ${saldoUSD.toFixed(2)}`, "saida");
+            }
+        }
+        // após qualquer envio, atualiza conversão preview (opcional)
+        exibirPreviewConversao();
+    }
+
+    // RECEBER SIMULADO (valor aleatório em reais)
+    function receber() {
+        let valorAleatorioBRL = Math.random() * (275) + 15; // entre 15 e 290 reais
+        valorAleatorioBRL = parseFloat(valorAleatorioBRL.toFixed(2));
+        saldoBRL += valorAleatorioBRL;
+        atualizarInterface();
+        addHistorico(`Recebido R$ ${valorAleatorioBRL.toFixed(2)} via depósito/Pix (simulação)`, "entrada");
+        exibirPreviewConversao();
+    }
+
+    // CONVERSOR DE MOEDA (com taxas)
+    function converter() {
+        let valorConversao = parseFloat(document.getElementById("convValor").value);
+        let direcao = document.getElementById("de").value;
+
+        if (isNaN(valorConversao) || valorConversao <= 0) {
+            addHistorico("❌ Conversão cancelada: insira um valor positivo no campo 'Converter'.");
+            return;
+        }
+
+        if (direcao === "brl") {
+            // Real → Dólar
+            let valorEmReal = valorConversao;
+            if (saldoBRL >= valorEmReal) {
+                let dolaresObtidos = valorEmReal / TAXA_CAMBIO;
+                saldoBRL -= valorEmReal;
+                saldoUSD += dolaresObtidos;
+                atualizarInterface();
+                addHistorico(`Conversão: R$ ${valorEmReal.toFixed(2)} → $ ${dolaresObtidos.toFixed(2)} USD (taxa 1:5.00)`, "conversao");
+                document.getElementById("convValor").value = "";
+                exibirPreviewConversao(true);
+            } else {
+                addHistorico(`❌ Saldo BRL insuficiente para converter R$ ${valorEmReal.toFixed(2)}. Você possui R$ ${saldoBRL.toFixed(2)}`, "saida");
+            }
+        } 
+        else if (direcao === "usd") {
+            // Dólar → Real
+            let valorEmDolar = valorConversao;
+            if (saldoUSD >= valorEmDolar) {
+                let reaisObtidos = valorEmDolar * TAXA_CAMBIO;
+                saldoUSD -= valorEmDolar;
+                saldoBRL += reaisObtidos;
+                atualizarInterface();
+                addHistorico(`Conversão: $ ${valorEmDolar.toFixed(2)} USD → R$ ${reaisObtidos.toFixed(2)} BRL`, "conversao");
+                document.getElementById("convValor").value = "";
+                exibirPreviewConversao(true);
+            } else {
+                addHistorico(`❌ Saldo USD insuficiente para converter $ ${valorEmDolar.toFixed(2)}. Seu saldo: $ ${saldoUSD.toFixed(2)}`, "saida");
+            }
+        }
+    }
+
+    // Exibir preview dinâmico da conversão (sem executar a transação, apenas simulação)
+    function exibirPreviewConversao(forcarAtualizacao = false) {
+        const previewDiv = document.getElementById("previewConversao");
+        if (!previewDiv) return;
+
+        let valorRaw = document.getElementById("convValor")?.value;
+        let direcao = document.getElementById("de")?.value;
+        let valorNum = parseFloat(valorRaw);
+        
+        if (isNaN(valorNum) || valorNum <= 0) {
+            previewDiv.innerHTML = `💡 Digite um valor positivo para ver a simulação de conversão.`;
+            return;
+        }
+
+        if (direcao === "brl") {
+            let dolares = valorNum / TAXA_CAMBIO;
+            previewDiv.innerHTML = `🪙 Simulação: <strong>R$ ${valorNum.toFixed(2)}</strong> equivalem a <strong>$ ${dolares.toFixed(2)} USD</strong>  <span style="font-size:11px;">(taxa 5.00)</span><br>➡️ Confirme clique em "Converter" para efetivar.`;
+        } else {
+            let reais = valorNum * TAXA_CAMBIO;
+            previewDiv.innerHTML = `🪙 Simulação: <strong>$ ${valorNum.toFixed(2)} USD</strong> equivalem a <strong>R$ ${reais.toFixed(2)}</strong>  <span style="font-size:11px;">(cotação 5.00)</span><br>➡️ Confirme clique em "Converter".`;
+        }
+    }
+
+    // Limpar histórico mantendo uma mensagem amigável
+    function limparHistorico() {
+        if (historicoUl) {
+            // limpa todos os itens atuais
+            while (historicoUl.firstChild) {
+                historicoUl.removeChild(historicoUl.firstChild);
+            }
+            addHistorico("Histórico limpo pelo usuário.");
+            addHistorico(`Saldo atual: R$ ${saldoBRL.toFixed(2)} | $ ${saldoUSD.toFixed(2)}`);
+        }
+    }
+
+    // Adicionar eventos para atualizar preview de conversão quando campo ou select mudar
+    function bindPreviewEvents() {
+        const convInput = document.getElementById("convValor");
+        const convSelect = document.getElementById("de");
+        if (convInput) {
+            convInput.addEventListener("input", () => exibirPreviewConversao());
+        }
+        if (convSelect) {
+            convSelect.addEventListener("change", () => exibirPreviewConversao());
+        }
+    }
+
+    // Pequena validação extra para não permitir valores negativos manualmente nos inputs
+    function sanitizeNumberInputs() {
+        const valorEnvio = document.getElementById("valor");
+        const convVal = document.getElementById("convValor");
+        if (valorEnvio) {
+            valorEnvio.addEventListener("change", function() {
+                if (this.value < 0) this.value = 0;
+            });
+        }
+        if (convVal) {
+            convVal.addEventListener("change", function() {
+                if (this.value < 0) this.value = 0;
+                exibirPreviewConversao();
+            });
+        }
+    }
+
+    // Modo offline: garantir que o app inicialize consistente e sincronize o DOM ao carregar
+    function inicializarApp() {
+        atualizarInterface();
+        if (historicoUl && historicoUl.children.length === 0) {
+            addHistorico("✨ BankX pronto para uso!");
+            addHistorico(`💵 Saldo atual: R$ ${saldoBRL.toFixed(2)} | $ ${saldoUSD.toFixed(2)}`);
+        } else if (historicoUl && historicoUl.children.length <= 2) {
+            // se tiver poucos itens coloca o estado atual
+            addHistorico(`🔄 Recarregado: R$ ${saldoBRL.toFixed(2)} / $ ${saldoUSD.toFixed(2)}`);
+        }
+        exibirPreviewConversao();
+        bindPreviewEvents();
+        sanitizeNumberInputs();
+    }
+
+    // por fim, ao carregar a página, já preparamos mas não exibimos o app até login
+    window.addEventListener("DOMContentLoaded", () => {
+        // Certifique-se que os elementos iniciais estão corretos
+        if (brlSpan) brlSpan.innerText = saldoBRL.toFixed(2);
+        if (usdSpan) usdSpan.innerText = saldoUSD.toFixed(2);
+        inicializarApp();
+        // Garantir que a tela de login fique visível e app escondido
+        document.getElementById("login").classList.remove("hidden");
+        document.getElementById("app").classList.add("hidden");
+        // pré-carregar preview de conversão mesmo no login? mas sem dano
+        // Remover qualquer comportamento inconsistente
+    });
+
+    // Expor funções globais para os botões onclick
+    window.login = login;
+    window.enviar = enviar;
+    window.receber = receber;
+    window.converter = converter;
+    window.limparHistorico = limparHistorico;
+</script>
+</body>
+</html>
+```
